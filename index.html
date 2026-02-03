@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN - GRAPIS 29</title>
+    <link href="https://fonts.googleapis.com/css2?family=New+Rocker&family=Metal+Mania&family=Oswald:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon-blue: #00f2ff; --electric-red: #ff0055; --dark-bg: #000; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--dark-bg); color: #fff; font-family: 'Oswald', sans-serif; padding: 20px; overflow-x: hidden; min-height: 100vh; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, #1a0b2e, #0a0e2a, #2e0b0b, #000); background-size: 400% 400%; animation: shift 15s ease infinite; z-index: -2; }
+        @keyframes shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .container { width: 100%; max-width: 420px; margin: 0 auto; position: relative; z-index: 1; }
+        header { text-align: center; margin-top: 60px; margin-bottom: 40px; }
+        header h1 { font-family: 'New Rocker', cursive; font-size: 4.2rem; text-shadow: 0 0 10px var(--neon-blue), 0 0 30px var(--electric-red); line-height: 1; text-transform: uppercase; }
+        .artist-title { font-family: 'Metal Mania', cursive; font-size: 1.5rem; color: var(--neon-blue); text-align: center; letter-spacing: 5px; margin-bottom: 15px; border-bottom: 1px solid var(--electric-red); padding-bottom: 5px; }
+        .drop-btn { background: linear-gradient(90deg, var(--electric-red), var(--neon-blue)); color: #fff; width: 100%; padding: 15px; font-family: 'Metal Mania'; font-size: 1.2rem; border: none; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); margin-bottom: 15px; cursor: pointer; transition: 0.3s; }
+        .panel { max-height: 0; overflow: hidden; transition: 0.5s ease-in-out; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border-radius: 10px; }
+        .panel.active { max-height: 500px; padding: 20px; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.1); }
+        input { width: 100%; background: rgba(0,0,0,0.6); border: 1px solid #333; padding: 12px; margin-bottom: 10px; color: var(--neon-blue); font-family: 'Oswald'; outline: none; border-radius: 5px; }
+        .send-btn { width: 100%; padding: 12px; background: #fff; color: #000; font-weight: 900; cursor: pointer; border: none; text-transform: uppercase; }
+        .list-wrap { display: flex; flex-direction: column; gap: 12px; }
+        .card { background: rgba(10,10,10,0.85); border-left: 5px solid var(--electric-red); padding: 15px; display: grid; grid-template-columns: 60px 1fr 50px; align-items: center; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .rank-box { font-family: 'Metal Mania'; font-size: 2.5rem; color: var(--neon-blue); text-align: center; }
+        .info-box { padding: 0 15px; }
+        .info-box h2 { font-family: 'New Rocker'; font-size: 1.5rem; line-height: 1; letter-spacing: 1px; }
+        .info-box p { font-size: 0.8rem; color: var(--electric-red); font-weight: bold; text-transform: uppercase; }
+        .action-box { display: flex; flex-direction: column; gap: 5px; }
+        .btn-act { background: #1a1a1a; color: #777; border: 1px solid #333; font-size: 0.6rem; padding: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header><h1>Grapis 29</h1></header>
+        <div class="artist-title">ADMIN PANEL</div>
+        <button class="drop-btn" onclick="toggle()">[ REGISTER MEMBER ]</button>
+        <div class="panel" id="fPanel">
+            <input type="hidden" id="keyId">
+            <input type="text" id="r" placeholder="RANK">
+            <input type="text" id="u" placeholder="STREET NAME">
+            <input type="text" id="m" placeholder="STATUS">
+            <button class="send-btn" id="sBtn" onclick="handle()">DEPLOY</button>
+        </div>
+        <div class="list-wrap" id="display"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // URL SESUAI FOTO KAMU (REGION SINGAPORE)
+        const firebaseConfig = { 
+            databaseURL: "https://grapis29-167c6-default-rtdb.asia-southeast1.firebasedatabase.app/" 
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        window.toggle = () => document.getElementById('fPanel').classList.toggle('active');
+
+        window.handle = function() {
+            const key = document.getElementById('keyId').value;
+            const r = document.getElementById('r').value;
+            const u = document.getElementById('u').value;
+            const m = document.getElementById('m').value;
+            if(!r || !u || !m) return alert('Isi dulu Bos!');
+
+            const data = { rank: r, user: u, status: m };
+
+            if(key) {
+                update(ref(db, 'artists/' + key), data);
+                document.getElementById('keyId').value = '';
+                document.getElementById('sBtn').innerText = "DEPLOY";
+                document.getElementById('sBtn').style.background = "#fff";
+            } else {
+                push(ref(db, 'artists'), data);
+            }
+            document.getElementById('r').value = ''; document.getElementById('u').value = ''; document.getElementById('m').value = '';
+            toggle();
+        };
+
+        onValue(ref(db, 'artists'), (snapshot) => {
+            const display = document.getElementById('display');
+            display.innerHTML = '';
+            snapshot.forEach((child) => {
+                const k = child.key; const d = child.val();
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<div class="rank-box">${d.rank}</div>
+                    <div class="info-box"><h2>${d.user}</h2><p>${d.status}</p></div>
+                    <div class="action-box">
+                        <button class="btn-act" onclick="editData('${k}','${d.rank}','${d.user}','${d.status}')">EDIT</button>
+                        <button class="btn-act" onclick="deleteData('${k}')">KILL</button>
+                    </div>`;
+                display.prepend(card);
+            });
+        });
+
+        window.deleteData = (id) => remove(ref(db, 'artists/' + id));
+        window.editData = (id, r, u, m) => {
+            document.getElementById('keyId').value = id;
+            document.getElementById('r').value = r;
+            document.getElementById('u').value = u;
+            document.getElementById('m').value = m;
+            document.getElementById('sBtn').innerText = "UPDATE DATA";
+            document.getElementById('sBtn').style.background = "#ff0055";
+            document.getElementById('fPanel').classList.add('active');
+        };
+    </script>
+</body>
+</html>
+
